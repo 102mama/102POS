@@ -23,13 +23,23 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
-
-      - name: Rename APK to 102-POS.apk
+      - name: Auto-locate Project & Build Debug APK
         run: |
-          mkdir -p release_apk
-          cp app/build/outputs/apk/debug/app-debug.apk release_apk/102-POS.apk
+          if [ ! -f settings.gradle ]; then
+            ZIPF=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
+            if [ -n "$ZIPF" ]; then unzip -o "$ZIPF"; fi
+          fi
+          SETTINGS_PATH=$(find . -name "settings.gradle" | head -n 1)
+          if [ -z "$SETTINGS_PATH" ]; then
+            echo "ERROR: ไม่พบไฟล์ settings.gradle ใน Repository กรุณาอัปโหลดไฟล์ 102-POS-App-GitHub.zip ก่อน"
+            exit 1
+          fi
+          PROJ_DIR=$(dirname "$SETTINGS_PATH")
+          echo "Found Gradle project at: $PROJ_DIR"
+          cd "$PROJ_DIR"
+          gradle assembleDebug --no-daemon
+          mkdir -p "$GITHUB_WORKSPACE/release_apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/release_apk/102-POS.apk"
 
       - name: Upload 102-POS.apk Artifact
         uses: actions/upload-artifact@v4
