@@ -30,13 +30,13 @@ jobs:
             if [ -n "$ZIPF" ]; then unzip -o "$ZIPF"; fi
           fi
           SETTINGS_PATH=$(find . -name "settings.gradle" | head -n 1)
-          if [ -z "$SETTINGS_PATH" ]; then
-            echo "ERROR: ไม่พบไฟล์ settings.gradle ใน Repository กรุณาอัปโหลดไฟล์ 102-POS-App-GitHub.zip ก่อน"
-            exit 1
-          fi
           PROJ_DIR=$(dirname "$SETTINGS_PATH")
-          echo "Found Gradle project at: $PROJ_DIR"
           cd "$PROJ_DIR"
+          cat >> app/build.gradle << 'EOF'
+          dependencies {
+              implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+          }
+          EOF
           gradle assembleDebug --no-daemon
           mkdir -p "$GITHUB_WORKSPACE/release_apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/release_apk/102-POS.apk"
